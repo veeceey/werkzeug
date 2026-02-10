@@ -654,6 +654,25 @@ class TestHeaders:
 
         assert h1 == h2
 
+    def test_equality_duplicate_entries(self):
+        # Duplicate header entries must be accounted for in equality.
+        # Headers like Set-Cookie can appear multiple times with the
+        # same value, and different counts should not be considered equal.
+        h1 = self.storage_class([("X-A", "a"), ("X-A", "a")])
+        h2 = self.storage_class([("X-A", "a")])
+        assert h1 != h2
+
+        h3 = self.storage_class(
+            [("Set-Cookie", "a=1"), ("Set-Cookie", "b=2"), ("Set-Cookie", "a=1")]
+        )
+        h4 = self.storage_class([("Set-Cookie", "a=1"), ("Set-Cookie", "b=2")])
+        assert h3 != h4
+
+        # Same duplicate entries in different order should be equal.
+        h5 = self.storage_class([("X-A", "1"), ("X-A", "2"), ("X-B", "3")])
+        h6 = self.storage_class([("X-B", "3"), ("x-a", "2"), ("x-a", "1")])
+        assert h5 == h6
+
     def test_or(self) -> None:
         a = ds.Headers({"x": 1})
         b = a | {"y": 2}

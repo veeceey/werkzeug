@@ -3,6 +3,7 @@ from __future__ import annotations
 import collections.abc as cabc
 import re
 import typing as t
+from collections import Counter
 
 from .._internal import _missing
 from ..exceptions import BadRequestKeyError
@@ -103,7 +104,7 @@ class Headers:
         def lowered(item: tuple[str, ...]) -> tuple[str, ...]:
             return item[0].lower(), *item[1:]
 
-        return set(map(lowered, other._list)) == set(map(lowered, self._list))  # type: ignore[attr-defined]
+        return Counter(map(lowered, other._list)) == Counter(map(lowered, self._list))  # type: ignore[attr-defined]
 
     __hash__ = None  # type: ignore[assignment]
 
