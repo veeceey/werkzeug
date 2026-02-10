@@ -320,6 +320,38 @@ def test_no_duplicate_different_converters() -> None:
     )
 
 
+def test_no_duplicate_disjoint_methods() -> None:
+    """Rules with the same path but disjoint methods are not duplicates."""
+    r.Map(
+        [
+            r.Rule("/users", endpoint="list_users", methods=["GET"]),
+            r.Rule("/users", endpoint="create_user", methods=["POST"]),
+        ]
+    )
+
+
+def test_duplicate_overlapping_methods() -> None:
+    """Rules with the same path and overlapping methods are duplicates."""
+    with pytest.raises(DuplicateRuleError):
+        r.Map(
+            [
+                r.Rule("/", endpoint="a", methods=["GET", "POST"]),
+                r.Rule("/", endpoint="b", methods=["POST", "DELETE"]),
+            ]
+        )
+
+
+def test_duplicate_no_methods() -> None:
+    """A rule with methods=None accepts any method, so it always overlaps."""
+    with pytest.raises(DuplicateRuleError):
+        r.Map(
+            [
+                r.Rule("/", endpoint="a"),
+                r.Rule("/", endpoint="b", methods=["GET"]),
+            ]
+        )
+
+
 def test_environ_defaults():
     environ = create_environ("/foo")
     assert environ["PATH_INFO"] == "/foo"

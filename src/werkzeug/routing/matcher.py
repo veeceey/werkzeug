@@ -53,8 +53,20 @@ class StateMachineMatcher:
                     state = new_state
 
         for existing in state.rules:
-            if rule == existing:
-                raise DuplicateRuleError(existing, rule)
+            if rule != existing:
+                continue
+
+            # Rules with disjoint methods handle different request
+            # types and are not duplicates. If either rule accepts any
+            # method (methods is None), the methods always overlap.
+            if (
+                rule.methods is not None
+                and existing.methods is not None
+                and rule.methods.isdisjoint(existing.methods)
+            ):
+                continue
+
+            raise DuplicateRuleError(existing, rule)
 
         state.rules.append(rule)
 
